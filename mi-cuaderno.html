@@ -86,8 +86,9 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .bloque .tit .acc{margin-left:auto;display:flex;gap:2px}
 .bloque .tit button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:12px;padding:1px 5px;border-radius:3px}
 .bloque .tit button:hover{background:var(--hover);color:var(--text)}
-.bloque h3{margin:2px 8px 4px;font-size:14px;font-weight:600;outline:0;color:var(--accent)}
-.bloque .cont{padding:2px 8px 10px;outline:0;line-height:1.5;min-height:28px;word-wrap:break-word}
+.bloque h3{margin:6px 12px 6px;font-size:14px;font-weight:600;outline:0;color:var(--accent)}
+.bloque .cont{padding:4px 12px 14px;outline:0;line-height:1.6;min-height:28px;word-wrap:break-word}
+.bloque .cont > div + div{margin-top:2px}
 .bloque .cont *:not(a){color:inherit!important}
 .bloque .cont a{color:var(--accent)}
 .bloque .cont img{max-width:100%;border:1px solid var(--line);margin:4px 0;display:block;border-radius:3px}
@@ -586,13 +587,18 @@ async function acomodar(){
     if(!c){ c = {x:b.x, items:[]}; cols.push(c); }
     c.items.push(b);
   });
-  cols.forEach(c => {
+  const SEP_X = 56, SEP_Y = 44;              // espacio entre columnas y entre recuadros
+  let x = Math.min(20, ...cols.map(c=>c.x));
+  cols.sort((a,b)=>a.x-b.x).forEach(c => {
     let y = Math.min(...c.items.map(b=>b.y));
+    let ancho = 0;
     c.items.sort((a,b)=>a.y-b.y).forEach(b => {
       const el = els.get(b.id); if(!el) return;
-      b.y = y; el.style.top = y + "px";
-      y += el.offsetHeight + 24;
+      b.x = x; b.y = y; el.style.left = x + "px"; el.style.top = y + "px";
+      y += el.offsetHeight + SEP_Y;
+      ancho = Math.max(ancho, el.offsetWidth);
     });
+    x += ancho + SEP_X;
   });
   guardar(); ajustarAlto();
 }
