@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="es" data-tema="grafito">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Cuaderno</title>
+<style>
+/* ===== Temas oscuros ===== */
+:root,[data-tema="grafito"]{
+  --bg:#1b1d21; --side:#24272c; --side2:#1b1d21; --sidetext:#d9dce1; --paper:#202226;
+  --text:#e4e6ea; --muted:#8b919b; --line:#353941; --hover:#2d3036; --accent:#3fb950;
+  --tit:#2a2d33; --man-bg:#1d2a21; --man-border:#2f5a3a;
+}
+[data-tema="azul"]{
+  --bg:#0f1622; --side:#131d2c; --side2:#0d1520; --sidetext:#d3deee; --paper:#152033;
+  --text:#dfe7f3; --muted:#8597b0; --line:#26344a; --hover:#1c2a40; --accent:#4aa3ff;
+  --tit:#1c2a40; --man-bg:#12283a; --man-border:#23517a;
+}
+[data-tema="violeta"]{
+  --bg:#17121f; --side:#211a2c; --side2:#17121f; --sidetext:#e3dcef; --paper:#1e1828;
+  --text:#ece6f5; --muted:#9a8fb0; --line:#3a2f4b; --hover:#2a2238; --accent:#b07cf0;
+  --tit:#2a2238; --man-bg:#241c33; --man-border:#4e3a72;
+}
+:root{ --hl-verde:#2e6b3c; --hl-amar:#6e5f14; --hl-rojo:#6e2a2a; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Calibri,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;height:100vh;display:flex;overflow:hidden}
+button,input{font:inherit;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+
+/* ===== barra lateral ===== */
+nav{width:225px;flex:none;background:var(--side);color:var(--sidetext);display:flex;flex-direction:column;border-right:1px solid var(--line)}
+nav .marca{padding:15px 16px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+nav .marca i{width:16px;height:20px;background:var(--accent);border-radius:3px}
+nav h4{margin:14px 16px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+nav .paginas{flex:1;overflow:auto}
+nav .pag{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer}
+nav .pag:hover{background:var(--hover)}
+nav .pag.activa{background:var(--hover);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+nav .pag .barra{width:4px;height:18px;border-radius:2px;flex:none}
+nav .pag .x{margin-left:auto;opacity:0;background:none;border:0;cursor:pointer}
+nav .pag:hover .x{opacity:.6}
+nav .nueva{padding:9px 16px;color:var(--accent);cursor:pointer}
+nav .nueva:hover{background:var(--hover)}
+nav .pass{border-top:1px solid var(--line);margin-top:6px}
+
+/* ===== zona principal ===== */
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--side2);border-bottom:1px solid var(--line)}
+.busqueda{position:relative;flex:1;max-width:520px}
+.busqueda input{width:100%;padding:8px 12px 8px 34px;border-radius:6px;border:1px solid var(--line);background:var(--paper);outline:0}
+.busqueda input:focus{border-color:var(--accent)}
+.busqueda::before{content:"🔍";position:absolute;left:10px;top:7px;font-size:13px;opacity:.7}
+.resultados{position:absolute;top:40px;left:0;right:0;background:var(--side);border:1px solid var(--line);border-radius:6px;max-height:380px;overflow:auto;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none}
+.resultados.ver{display:block}
+.res{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}
+.res:hover{background:var(--hover)}
+.res small{color:var(--muted);display:block;margin-bottom:2px}
+.res mark{background:var(--accent);color:#000;border-radius:2px;padding:0 2px}
+.res.vacio{color:var(--muted);cursor:default}
+.temas{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.temas button{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.temas button.activo{border-color:var(--text)}
+
+.toolbar{display:flex;align-items:center;gap:3px;padding:5px 14px;background:var(--side2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.toolbar button{border:1px solid transparent;background:none;padding:5px 9px;border-radius:4px;cursor:pointer}
+.toolbar button:hover{background:var(--hover);border-color:var(--line)}
+.toolbar .sep{width:1px;height:20px;background:var(--line);margin:0 6px}
+.toolbar .m{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px}
+.toolbar .ayuda{margin-left:auto;color:var(--muted);font-size:12px}
+
+.hoja{flex:1;overflow:auto;background:var(--paper)}
+.cabecera{padding:22px 40px 0}
+.cabecera input{font-size:28px;border:0;border-bottom:1px solid var(--line);outline:0;width:340px;padding:2px 0;font-family:"Segoe UI Light","Segoe UI",sans-serif;background:none}
+.cabecera .fecha{font-size:12px;color:var(--muted);margin-top:4px}
+.lienzo{position:relative;min-height:1200px;margin:10px 20px 40px}
+
+/* ===== recuadros ===== */
+.bloque{position:absolute;border:1px solid transparent;border-radius:4px;min-width:180px;resize:horizontal;overflow:hidden}
+.bloque:hover,.bloque:focus-within{border-color:var(--line);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.bloque.flash{animation:flash 1.6s}
+@keyframes flash{0%,60%{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}}
+.bloque .tit{display:flex;align-items:center;gap:6px;height:22px;padding:0 4px;cursor:move;opacity:0;background:var(--tit);font-size:12px;color:var(--muted);user-select:none}
+.bloque:hover .tit,.bloque:focus-within .tit{opacity:1}
+.bloque .tit .acc{margin-left:auto;display:flex;gap:2px}
+.bloque .tit button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:12px;padding:1px 5px;border-radius:3px}
+.bloque .tit button:hover{background:var(--hover);color:var(--text)}
+.bloque h3{margin:2px 8px 4px;font-size:14px;font-weight:600;outline:0;color:var(--accent)}
+.bloque .cont{padding:2px 8px 10px;outline:0;line-height:1.5;min-height:28px;word-wrap:break-word}
+.bloque .cont *:not(a){color:inherit!important}
+.bloque .cont a{color:var(--accent)}
+.bloque .cont img{max-width:100%;border:1px solid var(--line);margin:4px 0;display:block;border-radius:3px}
+/* resaltados viejos (colores claros) se adaptan al oscuro */
+.cont [style*="rgb(92, 255, 92)"]{background-color:var(--hl-verde)!important}
+.cont [style*="rgb(255, 241, 118)"]{background-color:var(--hl-amar)!important}
+.cont [style*="rgb(255, 179, 179)"]{background-color:var(--hl-rojo)!important}
+.bloque.manana{background:var(--man-bg);border-color:var(--man-border)}
+.chk{cursor:pointer;user-select:none;margin-right:2px;color:var(--accent)!important}
+.hecho{color:var(--muted)!important;text-decoration:line-through}
+
+/* ===== recuadro Usuarios-Pass ===== */
+.bloque.pass{background:var(--tit);border-color:var(--line)}
+.bloque.pass h3{color:#f0b429}
+.tpass{width:100%;border-collapse:collapse;font-size:13px}
+.tpass th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:4px 4px 6px;border-bottom:1px solid var(--line)}
+.tpass td{padding:3px 2px;border-bottom:1px solid var(--line)}
+.tpass input{width:100%;min-width:60px;background:transparent;border:1px solid transparent;border-radius:4px;padding:5px 6px;outline:0}
+.tpass input:hover{border-color:var(--line)} .tpass input:focus{border-color:var(--accent);background:var(--paper)}
+.tpass input.oculta{-webkit-text-security:disc;font-family:Consolas,monospace}
+.tpass .c{display:flex;align-items:center}
+.tpass button{background:none;border:0;cursor:pointer;padding:3px 4px;border-radius:4px;opacity:.6;font-size:12px}
+.tpass button:hover{opacity:1;background:var(--hover)}
+.agregar-fila{margin-top:8px;background:none;border:1px dashed var(--line);color:var(--muted);border-radius:4px;padding:5px 10px;cursor:pointer;font-size:12px}
+.agregar-fila:hover{color:var(--accent);border-color:var(--accent)}
+.boveda{padding:26px 40px;max-width:1000px}
+.boveda h2{margin:0 0 4px;font-weight:400;font-size:26px}
+.boveda .sub{color:var(--muted);margin:0 0 20px}
+.tarjeta{background:var(--side);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:18px}
+.campo{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.campo input{padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:var(--paper);outline:0;flex:1;min-width:140px}
+.campo input:focus{border-color:var(--accent)}
+.btn{background:var(--accent);color:#000;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.sec{background:none;color:var(--text);border:1px solid var(--line);font-weight:400}
+.aviso{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.5}
+.error{color:#ff7b7b;font-size:13px;margin-top:8px;min-height:1em}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.flash td{background:var(--hover)}
+td .mono{font-family:Consolas,monospace}
+td button{background:none;border:0;cursor:pointer;padding:3px 6px;border-radius:4px;opacity:.75}
+td button:hover{background:var(--hover);opacity:1}
+td a{color:var(--accent)}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:6px;opacity:0;transition:.3s;pointer-events:none;z-index:30}
+.toast.ver{opacity:1}
+@media (max-width:800px){
+  body{flex-direction:column;overflow:auto;height:auto}
+  nav{width:100%} nav .paginas{display:flex;overflow-x:auto}
+  .bloque{position:relative!important;left:0!important;top:0!important;width:auto!important;margin-bottom:12px;resize:none}
+  .lienzo{min-height:0!important}
+  .cabecera,.boveda{padding:16px}
+  .temas span{display:none}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="marca"><i></i> Mi Cuaderno – Trabajo</div>
+  <h4>Páginas</h4>
+  <div class="paginas" id="paginas"></div>
+  <div class="nueva" id="nuevaPag">＋ Nueva página</div>
+</nav>
+
+<main>
+  <div class="topbar">
+    <div class="busqueda">
+      <input id="buscar" placeholder="Buscar en todo el cuaderno…  (Ctrl+F)" autocomplete="off">
+      <div class="resultados" id="resultados"></div>
+    </div>
+    <div class="temas"><span>Tono:</span>
+      <button data-t="grafito" title="Grafito" style="background:#3fb950"></button>
+      <button data-t="azul" title="Azul noche" style="background:#4aa3ff"></button>
+      <button data-t="violeta" title="Violeta" style="background:#b07cf0"></button>
+    </div>
+  </div>
+
+  <div class="toolbar" id="toolbar">
+    <button data-cmd="bold" title="Negrita"><b>N</b></button>
+    <button data-cmd="italic" title="Cursiva"><i>K</i></button>
+    <button data-cmd="underline" title="Subrayado"><u>S</u></button>
+    <span class="sep"></span>
+    <button data-mark="#2e6b3c" title="Resaltar verde"><span class="m" style="background:#2e6b3c"></span> Resaltar</button>
+    <button data-mark="#6e5f14" title="Resaltar amarillo"><span class="m" style="background:#6e5f14"></span></button>
+    <button data-mark="#6e2a2a" title="Resaltar rojo"><span class="m" style="background:#6e2a2a"></span></button>
+    <button data-cmd="removeFormat" title="Quitar formato">✕ formato</button>
+    <span class="sep"></span>
+    <button id="btnTarea" title="Insertar tarea con casilla">☐ Tarea</button>
+    <button data-cmd="insertUnorderedList" title="Lista con viñetas">• Lista</button>
+    <span class="sep"></span>
+    <button id="btnRecuadro" title="Agregar recuadro">＋ Recuadro</button>
+    <button id="btnPass" title="Agregar recuadro de usuarios y claves de sandbox">🔐 Usuarios-Pass</button>
+    <span class="ayuda">Doble clic en la hoja = recuadro nuevo · Ctrl+V pega capturas</span>
+  </div>
+
+  <div class="hoja" id="hoja"></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = "miCuadernoTrabajo", KEY_TEMA = "miCuadernoTema", KEY_BOV = "miCuadernoBoveda";
+const COLORES = ["#e3008c","#00b7c3","#8764b8","#3fb950","#ff8c00","#4aa3ff"];
+const uid = () => Math.random().toString(36).slice(2,9);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const T  = '<span class="chk" contenteditable="false">☐</span> ';
+const TH = '<span class="chk" contenteditable="false">☑</span> ';
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("ver"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("ver"),2200); }
+
+/* ================= TEMAS ================= */
+function aplicarTema(t){
+  document.documentElement.dataset.tema = t;
+  document.querySelectorAll(".temas button").forEach(b=>b.classList.toggle("activo", b.dataset.t===t));
+  try{ localStorage.setItem(KEY_TEMA, t); }catch(e){}
+}
+document.querySelectorAll(".temas button").forEach(b=>b.onclick=()=>aplicarTema(b.dataset.t));
+let temaGuardado = "grafito"; try{ temaGuardado = localStorage.getItem(KEY_TEMA) || "grafito"; }catch(e){}
+aplicarTema(temaGuardado);
+
+/* ================= DATOS ================= */
+function bloquesIniciales(){
+  return [
+    {id:uid(),x:20,y:0,w:470,titulo:"📌 Hoy",tipo:"hoy",
+     html:`<div>${T}Revisar con el equipo el tema pendiente</div>
+           <div><span style="background-color:#2e6b3c">${T}Revisar faltante de prueba antes de entregar</span></div>
+           <div class="hecho">${TH}CD-444 cerrado</div>
+           <div>${T}Probar emisión al cerrar el bug</div>`},
+    {id:uid(),x:560,y:0,w:400,titulo:"⏭ Mañana",tipo:"manana",
+     html:`<div>${T}Enviar informe</div><div>${T}Seguimiento con Sistemas</div>`},
+    {id:uid(),x:20,y:230,w:470,titulo:"📝 Notas",tipo:"",
+     html:`<div>Full 224+004 con descuento</div><div>Esencial 004 todos los medios de pago</div><br>
+           <div><span style="background-color:#2e6b3c">***Alertar: probar productos con descuento</span></div>
+           <div style="opacity:.6"><i>(Podés pegar capturas acá con Ctrl+V)</i></div>`},
+    {id:uid(),x:560,y:200,w:400,titulo:"🔗 Links",tipo:"",
+     html:`<div>Ambiente homologación: <a href="#">pegá el link acá</a></div><div>Candidatos / Quote / Cotización</div>`}
+  ];
+}
+function cargar(){
+  try{ const s = localStorage.getItem(KEY); if(s){ const d = JSON.parse(s); d.vista = d.vista==="pass" ? "hoja" : (d.vista||"hoja"); return d; } }catch(e){}
+  const id = uid();
+  return {actual:id, vista:"hoja", paginas:[{id,titulo:"Daily",creada:Date.now(),color:COLORES[0],bloques:bloquesIniciales()}]};
+}
+let st = cargar(), timer;
+function guardar(){
+  clearTimeout(timer);
+  timer = setTimeout(()=>{
+    try{ localStorage.setItem(KEY, JSON.stringify(st)); }
+    catch(e){ toast("⚠ No se pudo guardar: probablemente hay demasiadas imágenes pegadas"); }
+  },300);
+}
+const pagina = () => st.paginas.find(p=>p.id===st.actual) || st.paginas[0];
+
+/* ================= BARRA LATERAL ================= */
+function renderPaginas(){
+  const cont = $("paginas"); cont.innerHTML = "";
+  st.paginas.forEach(p=>{
+    const d = document.createElement("div");
+    d.className = "pag" + (p.id===st.actual && st.vista==="hoja" ? " activa" : "");
+    d.innerHTML = `<span class="barra" style="background:${p.color}"></span><span></span><button class="x" title="Eliminar página">🗑</button>`;
+    d.children[1].textContent = p.titulo || "(sin título)";
+    d.onclick = () => { st.actual = p.id; st.vista = "hoja"; guardar(); render(); };
+    d.querySelector(".x").onclick = e => {
+      e.stopPropagation();
+      if(st.paginas.length===1) return toast("Tiene que quedar al menos una página");
+      if(!confirm(`¿Eliminar la página "${p.titulo}"? No se puede deshacer.`)) return;
+      st.paginas = st.paginas.filter(x=>x!==p);
+      if(st.actual===p.id) st.actual = st.paginas[0].id;
+      guardar(); render();
+    };
+    cont.appendChild(d);
+  });
+}
+$("nuevaPag").onclick = () => {
+  const id = uid();
+  st.paginas.push({id,titulo:"Nueva página",creada:Date.now(),color:COLORES[st.paginas.length%COLORES.length],
+    bloques:[{id:uid(),x:20,y:0,w:470,titulo:"📝 Notas",tipo:"",html:"<div><br></div>"}]});
+  st.actual = id; st.vista = "hoja"; guardar(); render(); $("titulo").select();
+};
+function render(){
+  renderPaginas();
+  renderHoja();
+}
+
+/* ================= HOJA ================= */
+function renderHoja(){
+  const p = pagina();
+  const f = new Date(p.creada);
+  $("hoja").innerHTML = `<div class="cabecera"><input id="titulo" spellcheck="false"><div class="fecha"></div></div><div class="lienzo" id="lienzo"></div>`;
+  $("titulo").value = p.titulo;
+  $("titulo").oninput = e => { p.titulo = e.target.value; guardar(); renderPaginas(); };
+  document.querySelector(".cabecera .fecha").textContent =
+    f.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}) + "     " +
+    f.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+  const lz = $("lienzo");
+  p.bloques.forEach(b => lz.appendChild(crearBloque(b)));
+  activarLienzo(lz);
+  ajustarAlto();
+}
+
+function crearBloque(b){
+  const el = document.createElement("div");
+  el.className = "bloque" + (b.tipo==="manana" ? " manana" : "") + (b.tipo==="pass" ? " pass" : "");
+  el.dataset.id = b.id;
+  el.style.left = b.x+"px"; el.style.top = b.y+"px"; el.style.width = b.w+"px";
+  let botones = "";
+  if(b.tipo==="hoy") botones += `<button data-a="pasar" title="Mover las tareas sin tildar al recuadro Mañana">↪ Pasar pendientes a Mañana</button>`;
+  if(b.tipo==="manana") botones += `<button data-a="copiar" title="Copiar para pegar en Teams o mail">📋 Copiar para Teams</button>`;
+  botones += `<button data-a="borrar" title="Eliminar recuadro">🗑</button>`;
+  el.innerHTML = `<div class="tit">⠿ <span class="acc">${botones}</span></div>
+    <h3 contenteditable="true" spellcheck="false"></h3><div class="cont" contenteditable="true"></div>`;
+  const h3 = el.querySelector("h3"), cont = el.querySelector(".cont");
+  h3.textContent = b.titulo;
+  h3.oninput = () => { b.titulo = h3.textContent; guardar(); };
+  if(b.tipo==="pass") llenarPass(b, cont);
+  else {
+    cont.innerHTML = b.html;
+    cont.oninput = () => { b.html = cont.innerHTML; guardar(); ajustarAlto(); };
+  }
+
+  const tit = el.querySelector(".tit");
+  tit.addEventListener("pointerdown", e => {
+    if(e.target.closest("button")) return;
+    e.preventDefault();
+    const sx=e.clientX, sy=e.clientY, ox=b.x, oy=b.y;
+    const mover = ev => {
+      b.x = Math.max(0, ox + ev.clientX - sx); b.y = Math.max(0, oy + ev.clientY - sy);
+      el.style.left = b.x+"px"; el.style.top = b.y+"px";
+    };
+    const soltar = () => { window.removeEventListener("pointermove",mover); window.removeEventListener("pointerup",soltar); guardar(); ajustarAlto(); };
+    window.addEventListener("pointermove",mover); window.addEventListener("pointerup",soltar);
+  });
+  new ResizeObserver(() => { const w = el.offsetWidth; if(w && Math.abs(w-b.w)>1){ b.w = w; guardar(); } }).observe(el);
+
+  tit.querySelectorAll("button").forEach(btn => btn.onclick = () => {
+    const a = btn.dataset.a;
+    if(a==="borrar"){
+      if(!confirm("¿Eliminar este recuadro?")) return;
+      const p = pagina(); p.bloques = p.bloques.filter(x=>x!==b); guardar(); render();
+    }
+    if(a==="copiar"){
+      const lineas = [...cont.querySelectorAll("div")].map(d=>d.innerText.replace("☐","•").replace("☑","✔").trim()).filter(Boolean);
+      const txt = "📅 Tareas para mañana:\n" + (lineas.length ? lineas.join("\n") : cont.innerText);
+      navigator.clipboard.writeText(txt).then(()=>toast("Copiado: pegalo en Teams o en un mail"), ()=>alert(txt));
+    }
+    if(a==="pasar") pasarAManana(b, cont);
+  });
+  return el;
+}
+
+/* recuadro Usuarios-Pass: tabla de sandbox / usuario / clave */
+function llenarPass(b, cont){
+  b.filas = b.filas || [];
+  cont.contentEditable = "false"; cont.innerHTML = "";
+  const t = document.createElement("table"); t.className = "tpass";
+  t.innerHTML = `<thead><tr><th>Sandbox</th><th>Usuario</th><th>Clave</th><th></th></tr></thead><tbody></tbody>`;
+  const tb = t.querySelector("tbody");
+  b.filas.forEach(f => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><input data-k="sandbox" placeholder="Ej: Homologación" autocomplete="off" spellcheck="false"></td>
+      <td><div class="c"><input data-k="usuario" placeholder="usuario" autocomplete="off" spellcheck="false"><button data-a="cu" title="Copiar usuario">📋</button></div></td>
+      <td><div class="c"><input data-k="clave" class="oculta" placeholder="clave" autocomplete="off" spellcheck="false"><button data-a="ver" title="Mostrar / ocultar">👁</button><button data-a="cc" title="Copiar clave">📋</button></div></td>
+      <td><button data-a="del" title="Eliminar fila">🗑</button></td>`;
+    tr.querySelectorAll("input").forEach(i => { i.value = f[i.dataset.k] || ""; i.oninput = () => { f[i.dataset.k] = i.value; guardar(); }; });
+    const iClave = tr.querySelector('[data-k="clave"]');
+    tr.querySelectorAll("button").forEach(btn => btn.onclick = () => {
+      const a = btn.dataset.a;
+      if(a==="cu") navigator.clipboard.writeText(f.usuario||"").then(()=>toast("Usuario copiado"));
+      if(a==="cc") navigator.clipboard.writeText(f.clave||"").then(()=>toast("Clave copiada"));
+      if(a==="ver") iClave.classList.toggle("oculta");
+      if(a==="del"){
+        if(!confirm(`¿Eliminar la fila "${f.sandbox || "sin nombre"}"?`)) return;
+        b.filas = b.filas.filter(x=>x!==f); guardar(); llenarPass(b, cont); ajustarAlto();
+      }
+    });
+    tb.appendChild(tr);
+  });
+  cont.appendChild(t);
+  const add = document.createElement("button");
+  add.className = "agregar-fila"; add.textContent = "＋ Agregar sandbox";
+  add.onclick = () => {
+    b.filas.push({id:uid(), sandbox:"", usuario:"", clave:""});
+    guardar(); llenarPass(b, cont); ajustarAlto();
+    const ins = cont.querySelectorAll('[data-k="sandbox"]'); ins[ins.length-1].focus();
+  };
+  cont.appendChild(add);
+}
+function recuadroPass(x, y){
+  return {id:uid(), x, y, w:560, titulo:"🔐 Usuarios-Pass", tipo:"pass", html:"",
+          filas:[{id:uid(), sandbox:"Homologación", usuario:"", clave:""}]};
+}
+
+function pasarAManana(bHoy, contHoy){
+  const p = pagina();
+  let bMan = p.bloques.find(x=>x.tipo==="manana");
+  if(!bMan){ bMan = {id:uid(),x:560,y:0,w:400,titulo:"⏭ Mañana",tipo:"manana",html:""}; p.bloques.push(bMan); }
+  const div = document.createElement("div"); div.innerHTML = bMan.html;
+  let n = 0;
+  [...contHoy.querySelectorAll(".chk")].forEach(c=>{
+    if(c.textContent!=="☐") return;
+    let linea = c; while(linea.parentElement && linea.parentElement!==contHoy) linea = linea.parentElement;
+    if(linea===c && c.parentElement===contHoy){ return; }
+    div.appendChild(linea); n++;
+  });
+  bHoy.html = contHoy.innerHTML; bMan.html = div.innerHTML;
+  guardar(); render();
+  toast(n ? `${n} tarea(s) pasadas a Mañana` : "No hay tareas sin tildar");
+}
+
+function activarLienzo(lz){
+  lz.addEventListener("click", e => {
+    const c = e.target.closest(".chk"); if(!c) return;
+    const on = c.textContent === "☐";
+    c.textContent = on ? "☑" : "☐";
+    const cont = c.closest(".cont");
+    let linea = c; while(linea.parentElement && linea.parentElement!==cont) linea = linea.parentElement;
+    if(linea!==c) linea.classList.toggle("hecho", on);
+    cont.dispatchEvent(new Event("input"));
+  });
+  lz.addEventListener("dblclick", e => {
+    if(e.target !== lz) return;
+    const r = lz.getBoundingClientRect();
+    nuevoBloque(e.clientX - r.left, e.clientY - r.top);
+  });
+  lz.addEventListener("paste", e => {
+    const item = [...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"));
+    if(!item) return;
+    e.preventDefault();
+    const r = new FileReader();
+    r.onload = () => document.execCommand("insertHTML", false, `<img src="${r.result}">`);
+    r.readAsDataURL(item.getAsFile());
+  });
+}
+$("btnRecuadro").onclick = () => {
+  const y = pagina().bloques.reduce((m,b)=>Math.max(m,b.y),0) + 160;
+  nuevoBloque(20, y);
+};
+$("btnPass").onclick = () => {
+  const y = pagina().bloques.reduce((m,b)=>Math.max(m,b.y),0) + 160;
+  pagina().bloques.push(recuadroPass(20, y)); guardar(); render();
+  const el = [...document.querySelectorAll(".bloque")].pop(); el.scrollIntoView({block:"center", behavior:"smooth"});
+};
+function nuevoBloque(x,y){
+  pagina().bloques.push({id:uid(),x:Math.round(x),y:Math.round(y),w:380,titulo:"Nuevo recuadro",tipo:"",html:"<div><br></div>"});
+  guardar(); render();
+  const h = [...document.querySelectorAll(".bloque h3")].pop(); h.focus(); document.execCommand("selectAll");
+}
+$("toolbar").addEventListener("mousedown", e => { if(e.target.closest("button")) e.preventDefault(); });
+$("toolbar").querySelectorAll("button[data-cmd]").forEach(b => b.onclick = () => document.execCommand(b.dataset.cmd));
+$("toolbar").querySelectorAll("button[data-mark]").forEach(b => b.onclick = () => document.execCommand("hiliteColor", false, b.dataset.mark));
+$("btnTarea").onclick = () => {
+  if(!document.activeElement?.classList.contains("cont")) return toast("Primero hacé clic dentro de un recuadro");
+  document.execCommand("insertHTML", false, `<div>${T}&nbsp;</div>`);
+};
+function ajustarAlto(){
+  const lz = $("lienzo"); if(!lz) return; let max = 0;
+  lz.querySelectorAll(".bloque").forEach(b => max = Math.max(max, b.offsetTop + b.offsetHeight));
+  lz.style.minHeight = Math.max(1200, max + 400) + "px";
+}
+
+/* ================= BUSCADOR ================= */
+const tpl = document.createElement("template");
+const textoDe = html => { tpl.innerHTML = html; return tpl.content.textContent.replace(/\s+/g," ").trim(); };
+function fragmento(texto, q){
+  const i = texto.toLowerCase().indexOf(q); if(i<0) return esc(texto.slice(0,80));
+  const s = Math.max(0, i-35);
+  return (s?"…":"") + esc(texto.slice(s,i)) + "<mark>" + esc(texto.slice(i,i+q.length)) + "</mark>" + esc(texto.slice(i+q.length, i+q.length+50)) + "…";
+}
+function buscar(){
+  const q = $("buscar").value.trim().toLowerCase();
+  const r = $("resultados");
+  if(!q){ r.classList.remove("ver"); return; }
+  const res = [];
+  st.paginas.forEach(p => {
+    if(p.titulo.toLowerCase().includes(q)) res.push({tipo:"pag", p, donde:"Página", html:fragmento(p.titulo,q)});
+    p.bloques.forEach(b => {
+      const t = b.titulo + " — " + (b.tipo==="pass"
+        ? (b.filas||[]).map(f=>`${f.sandbox} ${f.usuario}`).join(" · ")   // nunca busca por clave
+        : textoDe(b.html));
+      if(t.toLowerCase().includes(q)) res.push({tipo:"bloque", p, b, donde:`${p.titulo} › ${b.titulo}`, html:fragmento(t,q)});
+    });
+  });
+  r.innerHTML = res.length ? "" : `<div class="res vacio">Sin resultados para “${esc(q)}”</div>`;
+  res.slice(0,40).forEach(it => {
+    const d = document.createElement("div"); d.className = "res" + (it.tipo==="info" ? " vacio" : "");
+    d.innerHTML = `<small>${esc(it.donde)}</small>${it.html}`;
+    if(it.tipo!=="info") d.onmousedown = e => { e.preventDefault(); irA(it); };
+    r.appendChild(d);
+  });
+  r.classList.add("ver");
+}
+function irA(it){
+  $("resultados").classList.remove("ver");
+  st.actual = it.p.id; st.vista = "hoja"; guardar(); render();
+  if(it.b){
+    const el = document.querySelector(`.bloque[data-id="${it.b.id}"]`);
+    if(el){ el.scrollIntoView({block:"center", behavior:"smooth"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1700); }
+  }
+}
+$("buscar").oninput = buscar;
+$("buscar").onfocus = buscar;
+$("buscar").onblur = () => setTimeout(()=>$("resultados").classList.remove("ver"),150);
+$("buscar").onkeydown = e => {
+  if(e.key==="Escape"){ $("buscar").value=""; buscar(); $("buscar").blur(); }
+  if(e.key==="Enter"){ const f = $("resultados").querySelector(".res:not(.vacio)"); if(f) f.dispatchEvent(new MouseEvent("mousedown")); }
+};
+document.addEventListener("keydown", e => {
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="f"){ e.preventDefault(); $("buscar").focus(); $("buscar").select(); }
+});
+
+/* si ninguna página tiene el recuadro Usuarios-Pass, se agrega uno en la primera */
+if(!st.paginas.some(p=>p.bloques.some(b=>b.tipo==="pass"))){
+  st.paginas[0].bloques.push(recuadroPass(560, 330)); guardar();
+}
+render();
+</script>
+</body>
+</html>
