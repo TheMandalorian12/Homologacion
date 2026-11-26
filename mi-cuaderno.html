@@ -42,7 +42,8 @@ nav .pag .x{margin-left:auto;opacity:0;background:none;border:0;cursor:pointer}
 nav .pag:hover .x{opacity:.6}
 nav .nueva{padding:9px 16px;color:var(--accent);cursor:pointer}
 nav .nueva:hover{background:var(--hover)}
-nav .pass{border-top:1px solid var(--line);margin-top:6px}
+nav .copia{border-top:1px solid var(--line);margin-top:6px;padding:4px 0}
+nav .copia .nueva{color:var(--sidetext);opacity:.8;font-size:13px}
 
 /* ===== zona principal ===== */
 main{flex:1;display:flex;flex-direction:column;min-width:0}
@@ -150,6 +151,11 @@ td a{color:var(--accent)}
   <h4>Páginas</h4>
   <div class="paginas" id="paginas"></div>
   <div class="nueva" id="nuevaPag">＋ Nueva página</div>
+  <div class="copia">
+    <div class="nueva" id="btnExportar" title="Descarga un archivo con todo el cuaderno">💾 Exportar copia</div>
+    <div class="nueva" id="btnImportar" title="Agrega las páginas de un archivo exportado">📂 Importar</div>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+  </div>
 </nav>
 
 <main>
@@ -180,6 +186,7 @@ td a{color:var(--accent)}
     <span class="sep"></span>
     <button id="btnRecuadro" title="Agregar recuadro">＋ Recuadro</button>
     <button id="btnPass" title="Agregar recuadro de usuarios y claves de sandbox">🔐 Usuarios-Pass</button>
+    <button id="btnAcomodar" title="Reordena los recuadros por columnas para que no se superpongan">⇅ Acomodar</button>
     <span class="ayuda">Doble clic en la hoja = recuadro nuevo · Ctrl+V pega capturas</span>
   </div>
 
@@ -506,6 +513,90 @@ $("buscar").onkeydown = e => {
 document.addEventListener("keydown", e => {
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="f"){ e.preventDefault(); $("buscar").focus(); $("buscar").select(); }
 });
+
+/* ================= EXPORTAR / IMPORTAR ================= */
+/* ventanita de confirmación dentro de la página */
+function preguntar(msg, textoOk){
+  return new Promise(res => {
+    const fondo = document.createElement("div");
+    fondo.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50";
+    fondo.innerHTML = `<div style="background:var(--side);border:1px solid var(--line);border-radius:10px;padding:20px 22px;max-width:440px;width:90%;box-shadow:0 10px 40px rgba(0,0,0,.5)">
+      <div id="dlgMsg" style="white-space:pre-line;line-height:1.5;margin-bottom:16px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button id="dlgNo" style="background:none;border:1px solid var(--line);border-radius:6px;padding:7px 14px;cursor:pointer">Cancelar</button>
+        <button id="dlgSi" style="background:var(--accent);color:#000;border:0;border-radius:6px;padding:7px 14px;cursor:pointer;font-weight:600"></button>
+      </div></div>`;
+    fondo.querySelector("#dlgMsg").textContent = msg;
+    fondo.querySelector("#dlgSi").textContent = textoOk || "Aceptar";
+    const fin = v => { fondo.remove(); res(v); };
+    fondo.querySelector("#dlgSi").onclick = () => fin(true);
+    fondo.querySelector("#dlgNo").onclick = () => fin(false);
+    document.body.appendChild(fondo);
+    fondo.querySelector("#dlgSi").focus();
+  });
+}
+$("btnExportar").onclick = () => {
+  const datos = {app:"mi-cuaderno", version:1, exportado:new Date().toISOString(), paginas:st.paginas};
+  const blob = new Blob([JSON.stringify(datos)], {type:"application/json"});
+  const a = document.createElement("a");
+  const d = new Date(), f = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  a.href = URL.createObjectURL(blob); a.download = `mi-cuaderno-${f}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+  toast("💾 Copia descargada");
+};
+$("btnImportar").onclick = () => $("fileImport").click();
+$("fileImport").onchange = async e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if(!file) return;
+  let datos;
+  try{ datos = JSON.parse(await file.text()); }catch(err){ return alert("El archivo no es una copia válida del cuaderno."); }
+  const nuevas = Array.isArray(datos?.paginas) ? datos.paginas : null;
+  if(!nuevas || !nuevas.length || !nuevas.every(p=>Array.isArray(p.bloques))) return alert("El archivo no tiene páginas del cuaderno.");
+  const nombres = nuevas.map(p=>"• "+(p.titulo||"(sin título)")).join("\n");
+  if(!await preguntar(`Se van a AGREGAR ${nuevas.length} página(s) a tu cuaderno (no se borra nada):\n\n${nombres}`, "Importar")) return;
+  const antes = JSON.stringify(st);
+  const ids = new Set(st.paginas.map(p=>p.id)), titulos = new Set(st.paginas.map(p=>p.titulo));
+  nuevas.forEach(p => {
+    if(ids.has(p.id) || !p.id) p.id = uid();
+    if(titulos.has(p.titulo)) p.titulo = p.titulo + " (importada)";
+    p.creada = p.creada || Date.now();
+    p.color = p.color || COLORES[st.paginas.length % COLORES.length];
+    p.bloques.forEach(b => { b.id = b.id || uid(); b.html = b.html || ""; });
+    st.paginas.push(p);
+  });
+  st.actual = nuevas[0].id;
+  try{ localStorage.setItem(KEY, JSON.stringify(st)); }
+  catch(err){
+    st = JSON.parse(antes);
+    return alert("No hay espacio suficiente en el navegador para importar (probablemente por las imágenes). No se importó nada.");
+  }
+  render(); await acomodar(); toast(`📂 ${nuevas.length} página(s) importadas`);
+};
+
+/* acomoda los recuadros de la página: misma columna (x parecida) → uno debajo del otro, sin superponerse */
+async function acomodar(){
+  const lz = $("lienzo"); if(!lz) return;
+  await Promise.all([...lz.querySelectorAll("img")].map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })));
+  const p = pagina();
+  const els = new Map([...lz.querySelectorAll(".bloque")].map(el => [el.dataset.id, el]));
+  const cols = [];
+  [...p.bloques].sort((a,b)=>a.x-b.x).forEach(b => {
+    let c = cols.find(c => Math.abs(c.x - b.x) < 120);
+    if(!c){ c = {x:b.x, items:[]}; cols.push(c); }
+    c.items.push(b);
+  });
+  cols.forEach(c => {
+    let y = Math.min(...c.items.map(b=>b.y));
+    c.items.sort((a,b)=>a.y-b.y).forEach(b => {
+      const el = els.get(b.id); if(!el) return;
+      b.y = y; el.style.top = y + "px";
+      y += el.offsetHeight + 24;
+    });
+  });
+  guardar(); ajustarAlto();
+}
+$("btnAcomodar").onclick = async () => { await acomodar(); toast("Recuadros acomodados"); };
 
 /* recuadro Utilities: si no existe en ninguna página, se agrega en la primera */
 if(!st.paginas.some(p=>p.bloques.some(b=>b.tipo==="util"))){
