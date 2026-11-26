@@ -398,6 +398,8 @@ function pasarAManana(bHoy, contHoy){
 
 function activarLienzo(lz){
   lz.addEventListener("click", e => {
+    const a = e.target.closest(".cont a[href]");
+    if(a && /^https?:/i.test(a.getAttribute("href"))){ e.preventDefault(); window.open(a.href, "_blank", "noopener"); return; }
     const c = e.target.closest(".chk"); if(!c) return;
     const on = c.textContent === "☐";
     c.textContent = on ? "☑" : "☐";
@@ -425,14 +427,22 @@ $("btnRecuadro").onclick = () => {
   nuevoBloque(20, y);
 };
 $("btnPass").onclick = () => {
+  const t = pedirTitulo("🔐 Usuarios-Pass"); if(t===null) return;
   const y = pagina().bloques.reduce((m,b)=>Math.max(m,b.y),0) + 160;
-  pagina().bloques.push(recuadroPass(20, y)); guardar(); render();
+  const b = recuadroPass(20, y); b.titulo = t;
+  pagina().bloques.push(b); guardar(); render();
   const el = [...document.querySelectorAll(".bloque")].pop(); el.scrollIntoView({block:"center", behavior:"smooth"});
 };
+function pedirTitulo(sugerido){
+  const t = prompt("Título del recuadro:", sugerido || "");
+  if(t===null) return null;                 // canceló: no se crea
+  return t.trim() || "Sin título";
+}
 function nuevoBloque(x,y){
-  pagina().bloques.push({id:uid(),x:Math.round(x),y:Math.round(y),w:380,titulo:"Nuevo recuadro",tipo:"",html:"<div><br></div>"});
+  const t = pedirTitulo(""); if(t===null) return;
+  pagina().bloques.push({id:uid(),x:Math.round(x),y:Math.round(y),w:380,titulo:t,tipo:"",html:"<div><br></div>"});
   guardar(); render();
-  const h = [...document.querySelectorAll(".bloque h3")].pop(); h.focus(); document.execCommand("selectAll");
+  const c = [...document.querySelectorAll(".bloque .cont")].pop(); c.focus();
 }
 $("toolbar").addEventListener("mousedown", e => { if(e.target.closest("button")) e.preventDefault(); });
 $("toolbar").querySelectorAll("button[data-cmd]").forEach(b => b.onclick = () => document.execCommand(b.dataset.cmd));
@@ -497,6 +507,26 @@ document.addEventListener("keydown", e => {
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="f"){ e.preventDefault(); $("buscar").focus(); $("buscar").select(); }
 });
 
+/* recuadro Utilities: si no existe en ninguna página, se agrega en la primera */
+if(!st.paginas.some(p=>p.bloques.some(b=>b.tipo==="util"))){
+  const base = "https://themandalorian12.github.io/Homologacion/";
+  st.paginas[0].bloques.push({id:uid(), x:20, y:480, w:470, titulo:"🧰 Utilities", tipo:"util",
+    html:`<div><b>Mis herramientas</b></div>
+      <ul>
+        <li><a href="${base}clasificador_situaciones_1.html">Clasificador de situaciones</a></li>
+        <li><a href="${base}lector_deudores.html">Lector de deudores</a></li>
+        <li><a href="${base}validacion_crediticia.html">Validación crediticia</a></li>
+        <li><a href="${base}visualizador-logs_V1.html">Visualizador de logs</a></li>
+        <li><a href="${base}wiki/">Wiki-Homo</a></li>
+      </ul>
+      <div><b>Atajos</b></div>
+      <ul>
+        <li>Win + Shift + T → copiar texto de una imagen (PowerToys)</li>
+        <li>Win + Shift + S → recorte de pantalla</li>
+        <li>Win + V → historial del portapapeles</li>
+      </ul>`});
+  guardar();
+}
 /* si ninguna página tiene el recuadro Usuarios-Pass, se agrega uno en la primera */
 if(!st.paginas.some(p=>p.bloques.some(b=>b.tipo==="pass"))){
   st.paginas[0].bloques.push(recuadroPass(560, 330)); guardar();
