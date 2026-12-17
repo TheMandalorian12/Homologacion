@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alta Portal Conecta · Excel → Apex</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--txt:#1b2333;--sub:#5d6b82;--borde:#dde3ec;--acento:#0b5cad;--ok:#1a7f4b;--al:#b26a00;--err:#c0392b;--code:#f7f9fc;--sombra:0 1px 3px rgba(20,30,50,.08)}
+[data-tema=oscuro]{--bg:#11151c;--panel:#1a2029;--txt:#e6ebf2;--sub:#97a3b6;--borde:#2c3542;--acento:#5aa2f0;--ok:#4cc38a;--al:#f0a845;--err:#ff6b5e;--code:#141a22;--sombra:0 1px 3px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 22px 60px}
+header{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+h1{font-size:21px;margin:0}
+.sub{color:var(--sub);font-size:13px;margin-top:3px}
+.sp{flex:1}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--borde);background:var(--panel);color:var(--txt);padding:7px 13px}
+button.prim{background:var(--acento);border-color:var(--acento);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:16px 18px;margin-bottom:16px;box-shadow:var(--sombra)}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin:0 0 10px}
+.paso{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--acento);color:#fff;font-size:12px;margin-right:6px}
+#drop{border:2px dashed var(--borde);border-radius:12px;padding:28px;text-align:center;color:var(--sub);transition:.15s}
+#drop.on{border-color:var(--acento);background:color-mix(in srgb,var(--acento) 8%,transparent)}
+#drop b{color:var(--txt)}
+.privado{font-size:12px;color:var(--sub);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--borde);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px}
+td.msg{font-size:12px}
+.e{color:var(--err)}.a{color:var(--al)}.o{color:var(--ok)}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid currentColor}
+.opts{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.opts label{display:flex;gap:7px;align-items:center;cursor:pointer}
+.opts small{color:var(--sub)}
+.parte{margin-top:14px}
+.parte-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.parte-h b{font-size:14px}
+.parte-h span{color:var(--sub);font-size:12px}
+textarea{width:100%;height:230px;background:var(--code);color:var(--txt);border:1px solid var(--borde);border-radius:8px;padding:10px;font:12px/1.4 Consolas,monospace;resize:vertical}
+ol.inst{margin:6px 0 0;padding-left:20px}ol.inst li{margin:3px 0}
+code{background:var(--code);border:1px solid var(--borde);border-radius:4px;padding:0 4px;font-size:12px}
+.oculto{display:none}
+.leyenda{font-size:12.5px;color:var(--sub);margin-bottom:4px}
+.leyenda .ed{color:var(--al);font-weight:600}
+.res{border:1px solid var(--borde);border-radius:12px;margin-top:12px;overflow:hidden}
+.res-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:color-mix(in srgb,var(--acento) 8%,transparent);border-bottom:1px solid var(--borde)}
+.res-h .nom{font-weight:700;font-size:15px}.res-h .fila{color:var(--sub);font-size:12px}.res-h .sp{flex:1}
+.chip{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--borde);color:var(--sub);margin-left:6px}
+.chip.on{color:var(--ok);border-color:currentColor}.chip.al{color:var(--al);border-color:currentColor}
+.grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;padding:14px}
+.grupo{background:var(--bg);border:1px solid var(--borde);border-radius:10px;padding:10px 12px 6px}
+.grupo h3{display:flex;gap:6px;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--acento);margin:0 0 4px}
+.fld{display:block;margin:0 0 10px}
+.lb{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub);margin-bottom:3px}
+.fld input{width:100%;font:inherit;font-size:13px;padding:6px 9px;border-radius:7px;border:1px solid var(--borde);background:var(--panel);color:var(--txt);transition:border-color .12s,background .12s}
+.fld input:hover{border-color:color-mix(in srgb,var(--acento) 50%,var(--borde))}
+.fld input:focus{outline:2px solid color-mix(in srgb,var(--acento) 40%,transparent);outline-offset:0;border-color:var(--acento)}
+.fld.edit input{border-color:var(--al);background:color-mix(in srgb,var(--al) 8%,var(--panel))}
+.fld.bad input{border-color:var(--err);background:color-mix(in srgb,var(--err) 8%,var(--panel))}
+.fld .msg{display:block;font-size:11px;color:var(--err)}.fld .msg:empty{display:none}
+.fld .hint{display:block;font-size:11px;color:var(--sub);margin-top:2px}
+.rst{display:none;border:0;background:none;color:var(--al);padding:0;font-size:11px;font-weight:600}
+.fld.edit .rst{display:inline}
+.info{font-size:12px;color:var(--sub);margin:-2px 0 10px}
+.aviso-sp{margin-top:12px;padding:10px 14px;border-radius:10px;border:1px solid var(--al);border-left-width:4px;background:color-mix(in srgb,var(--al) 9%,transparent);font-size:13px;line-height:1.5}
+.bloq{border:1px solid var(--err);color:var(--err);background:color-mix(in srgb,var(--err) 8%,transparent);border-radius:8px;padding:8px 12px;margin-top:10px;font-size:13px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Alta Portal Conecta · Excel → Apex</h1>
+  <div class="sub">Soltá el Excel ABM y copiá el script para <b>Execute Anonymous</b>. El script valida contra Salesforce antes de crear nada.</div></div>
+  <div class="sp"></div>
+  <button id="tema" title="Cambiar tema">🌙 Oscuro</button>
+</header>
+
+<div class="card">
+  <h2><span class="paso">1</span>Excel</h2>
+  <div id="drop">Arrastrá acá el <b>Usuarios ABM (.xlsm / .xlsx)</b> o <button id="elegir" type="button">elegir archivo</button>
+    <input id="file" type="file" accept=".xlsx,.xlsm" class="oculto"></div>
+  <div class="privado">🔒 El archivo se lee en este navegador: no se sube a ningún lado.</div>
+</div>
+
+<div class="card oculto" id="cFilas">
+  <h2><span class="paso">2</span>Usuarios encontrados <span id="arch" style="text-transform:none;letter-spacing:0"></span></h2>
+  <div style="overflow-x:auto"><table><thead><tr><th></th><th>Usuario</th><th>Productor / Sponsor</th><th>Cuenta nueva</th><th>Perfil</th><th>Revisión</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="aviso-sp"><b>⚠️ El sponsor se crea aparte.</b> Antes de ejecutar los scripts, el valor del sponsor (el <code>Id_Productor__c</code> del productor, ej. <b id="spEj">SPONSOR</b>) tiene que existir en la lista <code>User.Sponsor__c</code>. Se agrega <b>a mano</b> en <i>Gestor de objetos → Usuario → Campos y relaciones → Sponsor → Nuevo</i>, o por CLI con <code>-CrearSponsor</code>. Los scripts <b>no</b> lo crean: si falta, la Parte 1 frena sin crear nada y avisa cuál agregar.</div>
+</div>
+
+<div class="card oculto" id="cOpc">
+  <h2><span class="paso">3</span>Opciones</h2>
+  <div class="opts">
+    <label><input type="checkbox" id="mail"> Enviar mail de bienvenida <small>(el usuario recibe el mail para crear su contraseña)</small></label>
+    <label><input type="checkbox" id="perm" checked> Asignar permisos <small>(conjuntos «Comunidad de Financial Services» y «MFA Usuarios Externos» + licencia «Financial Services Community»)</small></label>
+    <label><input type="checkbox" id="sim"> Simular <small>(hace todo y lo deshace: no crea nada)</small></label>
+  </div>
+</div>
+
+<div class="card oculto" id="cRes">
+  <h2><span class="paso">4</span>Resumen de lo que se va a cargar</h2>
+  <div id="res"></div>
+  <datalist id="perfiles"><option value="INTERMEDIACION"><option value="ConectaHS - Venta"><option value="ConectaHS - Administrativo"><option value="ConectaHS - Venta Administrativo"></datalist>
+</div>
+
+<div class="card oculto" id="cApex">
+  <h2><span class="paso">5</span>Scripts para Execute Anonymous</h2>
+  <div>Developer Console → <b>Debug → Open Execute Anonymous Window</b>. Son <b>2 ejecuciones</b>, porque Salesforce no deja crear la cuenta o el contacto y el usuario en la misma (<code>MIXED_DML_OPERATION</code>):</div>
+  <ol class="inst">
+    <li>Copiá la <b>Parte 1</b>, pegala y tocá <b>Execute</b>: valida todo y crea la cuenta socia y el contacto.</li>
+    <li>Copiá la <b>Parte 2</b>, pegala reemplazando la anterior y tocá <b>Execute</b>: crea el usuario.</li>
+    <li>Para ver el resultado, en el log tildá <b>Debug Only</b> y buscá <code>ALTA&gt;&gt;</code>. Si hay errores no se crea nada y se muestran todos juntos.</li>
+  </ol>
+  <div id="bloqueo" class="bloq oculto"></div>
+  <div class="parte"><div class="parte-h"><b>Parte 1</b><span>Validación + Cuenta socia + Contacto</span><div class="sp"></div><button class="prim" data-copiar="p1">Copiar parte 1</button></div><textarea id="p1" readonly spellcheck="false"></textarea></div>
+  <div class="parte"><div class="parte-h"><b>Parte 2</b><span>Usuario socio</span><div class="sp"></div><button class="prim" data-copiar="p2">Copiar parte 2</button></div><textarea id="p2" readonly spellcheck="false"></textarea></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ---------------- Configuración (hoja "Portal Conecta") ----------------
+var CFG = { permisos:['Comunidad de Financial Services','MFA Usuarios Externos'], licenciaPermisos:'Financial Services Community', hoja:'Portal Conecta', filaInicio:5, cargo:'Portal Intermediario', prefijo:'chs_',
+  col:{tipo:'B',nombre:'D',apellido:'H',dni:'K',mail:'N',licencia:'P',perfil:'Q',ad:'R',canal1:'S',canal2:'T',canal4:'U',cuit:'V',sponsorTxt:'Y',productor:'Z'} };
+
+// ---------------- Tema ----------------
+var raiz=document.documentElement, bt=document.getElementById('tema');
+function tema(t){raiz.setAttribute('data-tema',t);bt.textContent=t==='oscuro'?'☀️ Claro':'🌙 Oscuro';try{localStorage.setItem('ac-tema',t)}catch(e){}}
+var tGuardado=null;try{tGuardado=localStorage.getItem('ac-tema')}catch(e){}
+tema(tGuardado||(matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro'));
+bt.onclick=function(){tema(raiz.getAttribute('data-tema')==='oscuro'?'claro':'oscuro')};
+
+// ---------------- Lectura del Excel (zip + XML, sin librerías) ----------------
+async function abrirZip(buf){
+  var dv=new DataView(buf),eocd=-1;
+  for(var i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+  if(eocd<0)throw new Error('No parece un Excel (.xlsx / .xlsm).');
+  var n=dv.getUint16(eocd+10,true),off=dv.getUint32(eocd+16,true),arch={},td=new TextDecoder();
+  for(var k=0;k<n;k++){
+    var met=dv.getUint16(off+10,true),csz=dv.getUint32(off+20,true),nl=dv.getUint16(off+28,true),el=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lo=dv.getUint32(off+42,true);
+    arch[td.decode(new Uint8Array(buf,off+46,nl))]={met:met,csz:csz,lo:lo};off+=46+nl+el+cl;
+  }
+  return async function(nombre){
+    var f=arch[nombre];if(!f)return null;
+    var ini=f.lo+30+dv.getUint16(f.lo+26,true)+dv.getUint16(f.lo+28,true),datos=new Uint8Array(buf,ini,f.csz),out;
+    if(f.met===0)out=datos;
+    else if(f.met===8)out=new Uint8Array(await new Response(new Blob([datos]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else throw new Error('Compresión no soportada en '+nombre);
+    return new TextDecoder('utf-8').decode(out);
+  };
+}
+function xml(s){return new DOMParser().parseFromString(s,'application/xml')}
+async function leerHoja(buf,hoja){
+  var leer=await abrirZip(buf),strs=[];
+  var ss=await leer('xl/sharedStrings.xml');
+  if(ss)Array.prototype.forEach.call(xml(ss).getElementsByTagName('si'),function(si){
+    var t='';Array.prototype.forEach.call(si.getElementsByTagName('t'),function(x){if(x.parentNode.nodeName!=='rPh')t+=x.textContent});strs.push(t)});
+  var wb=xml(await leer('xl/workbook.xml')),rels=xml(await leer('xl/_rels/workbook.xml.rels'));
+  var sh=Array.prototype.find.call(wb.getElementsByTagName('sheet'),function(s){return s.getAttribute('name')===hoja});
+  if(!sh)throw new Error('El Excel no tiene la hoja "'+hoja+'".');
+  var rid=sh.getAttribute('r:id'),rel=Array.prototype.find.call(rels.getElementsByTagName('Relationship'),function(r){return r.getAttribute('Id')===rid});
+  var ruta=rel.getAttribute('Target').replace(/^\/?xl\//,'');
+  var ws=xml(await leer('xl/'+ruta)),filas={};
+  Array.prototype.forEach.call(ws.getElementsByTagName('row'),function(row){
+    var d={};
+    Array.prototype.forEach.call(row.getElementsByTagName('c'),function(c){
+      var t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],val=v?v.textContent:'';
+      if(t==='s')val=strs[+val]||'';else if(t==='inlineStr')val=c.textContent;
+      d[c.getAttribute('r').replace(/\d+/g,'')]=String(val).trim();
+    });
+    filas[+row.getAttribute('r')]=d;
+  });
+  return filas;
+}
+
+// ---------------- Armado de filas ----------------
+function sinAcentos(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function clave(s){return sinAcentos(s).toUpperCase().replace(/[^A-Z0-9]/g,'')}
+var FILAS=[],NOMBRE_ARCH='';
+function armar(hoja){
+  var out=[],C=CFG.col;
+  Object.keys(hoja).map(Number).filter(function(n){return n>=CFG.filaInicio}).sort(function(a,b){return a-b}).forEach(function(n){
+    var d=hoja[n],g=function(k){return (d[C[k]]||'').trim()};
+    if(!g('tipo')&&!g('mail'))return;
+    var r={fila:n,tipo:g('tipo'),errores:[],alertas:[],incluir:true};
+    ['nombre','apellido','mail','licencia','perfil','ad','canal1','canal2','canal4','sponsorTxt','productor'].forEach(function(k){r[k]=g(k)});
+    r.mail=r.mail.toLowerCase();r.cuit=g('cuit').replace(/\D/g,'');
+    if(clave(r.tipo)!=='ALTA'){r.omitida=true;r.incluir=false;r.alertas.push('Tipo "'+r.tipo+'": por ahora solo se procesan Altas.');out.push(r);return}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.mail))r.errores.push('Mail inválido: "'+r.mail+'".');
+    if(!r.productor)r.errores.push('Falta el Código del Productor (col Z).');
+    if(!r.perfil)r.errores.push('Falta el Perfil (col Q).');
+    if(r.cuit&&r.cuit.length!==11)r.alertas.push('El CUIT no tiene 11 dígitos.');
+    if(!r.apellido){r.alertas.push('Apellido vacío: se usa "'+r.nombre+'" como apellido.');r.apellido=r.nombre;r.nombre=''}
+    if(r.ad.length>12){r.alertas.push('Active Directory de más de 12 caracteres: se corta.');r.ad=r.ad.slice(0,12)}
+    if(/^\d+$/.test(r.sponsorTxt))r.alertas.push('El sponsor del Excel es numérico ('+r.sponsorTxt+').');
+    r.cuenta=sinAcentos(r.apellido||r.nombre).toUpperCase().trim();
+    var alias=((r.nombre?clave(r.nombre).charAt(0):'')+clave(r.apellido)).toLowerCase();r.alias=alias.slice(0,5);
+    r.nick=(CFG.prefijo+r.mail.replace(/@.*$/,'')).slice(0,40);
+    r.usuario=CFG.prefijo+r.mail;
+    r.mailUsuario=r.mail;
+    r._orig={};EDITABLES.forEach(function(k){r._orig[k]=r[k]||''});
+    if(r.errores.length)r.incluir=false;
+    out.push(r);
+  });
+  return out;
+}
+
+// ---------------- Generación de Apex ----------------
+function lit(s){return "'"+String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' ')+"'"}
+function datosApex(sel){
+  sel.forEach(function(r){r.perfilClave=clave(r.perfil)});
+  var campos=['fila','nombre','apellido','mail','perfil','perfilClave','ad','canal1','canal2','canal4','cuit','sponsorTxt','productor','cuenta','alias','nick','usuario','mailUsuario'];
+  return 'List<Map<String,String>> FILAS = new List<Map<String,String>>{\n'+sel.map(function(r){
+    return '  new Map<String,String>{ '+campos.filter(function(k){return r[k]!==''&&r[k]!=null}).map(function(k){return lit(k)+' => '+lit(r[k])}).join(', ')+' }';
+  }).join(',\n')+'\n};';
+}
+function cabecera(parte,titulo,sel,simular){
+  var hoy=new Date().toLocaleString('es-AR');
+  return ['// =============================================================================',
+  '//  ALTA PORTAL CONECTA - PARTE '+parte+' de 2: '+titulo,
+  '//  Generado '+hoy+' desde "'+NOMBRE_ARCH.replace(/[\r\n]/g,' ')+'" ('+sel.length+' usuario/s)',
+  '//  Developer Console > Debug > Open Execute Anonymous Window > pegar > Execute.',
+  '//  Resultado: en el log tildar "Debug Only" y buscar ALTA>>',
+  '//  Valida todo antes de crear: si hay errores NO crea nada y los muestra juntos.',
+  '//  Sirve igual en sandbox y en produccion (detecta el ambiente solo).',
+  '// =============================================================================',
+  'Boolean SIMULAR = '+(simular?'true':'false')+';   // true = hace todo y al final lo deshace',
+  ''].join('\n');
+}
+var VALIDACION=function(parte){return [
+'class AltaException extends Exception {}',
+'void log(String s){ System.debug(LoggingLevel.ERROR, \'ALTA>> \' + s); }',
+'String CARGO = '+lit(CFG.cargo)+';',
+'',
+'// ---------- Validacion ----------',
+'List<String> errores = new List<String>();',
+'Set<String> sponsors = new Set<String>();',
+'for(Schema.PicklistEntry pe : Schema.SObjectType.User.fields.Sponsor__c.getPicklistValues()){ if(pe.isActive()){ sponsors.add(pe.getValue()); } }',
+'List<Profile> PERFILES = [SELECT Id, Name FROM Profile WHERE UserLicense.Name LIKE \'%Partner%\'];',
+'String host = URL.getOrgDomainUrl().getHost();',
+'String sufijo = \'\';',
+'if([SELECT IsSandbox FROM Organization LIMIT 1].IsSandbox && host.contains(\'--\')){ sufijo = \'.\' + host.substringAfter(\'--\').substringBefore(\'.\'); }',
+'log(\'Org: \' + host + (sufijo == \'\' ? \' (PRODUCCION)\' : \' (sandbox: usuarios con sufijo \' + sufijo + \')\'));',
+'for(Map<String,String> f : FILAS){',
+'  String et = f.get(\'mail\');',
+'  String cod = f.get(\'productor\');',
+'  List<Productor__c> pr = [SELECT Id_Productor__c FROM Productor__c WHERE Codigo_Productor__c = :cod];',
+'  if(pr.isEmpty()){ errores.add(et + \': el productor \' + cod + \' no existe en Productor__c (darlo de alta primero).\'); }',
+'  else if(pr.size() > 1){ errores.add(et + \': el codigo \' + cod + \' tiene \' + pr.size() + \' productores: definir cual es el sponsor.\'); }',
+'  else if(String.isBlank(pr[0].Id_Productor__c)){ errores.add(et + \': el productor \' + cod + \' no tiene Id_Productor__c.\'); }',
+'  else {',
+'    String sp = pr[0].Id_Productor__c.trim();',
+'    Boolean num = sp.isNumeric();',
+'    f.put(\'sponsor\', sp);',
+'    if(!sponsors.contains(sp)){',
+'      if(num){ errores.add(et + \': Id_Productor__c del productor \' + cod + \' es NUMERICO (\' + sp + \'). Corregirlo en Productor__c.\'); }',
+'      else { errores.add(et + \': el sponsor \' + sp + \' no esta en la lista User.Sponsor__c. Pedir el alta del valor (CLI -CrearSponsor) o agregarlo a mano (Gestor de objetos > Usuario > Campos > Sponsor > Nuevo) y volver a ejecutar.\'); }',
+'    } else if(num){ log(\'ALERTA \' + et + \': Id_Productor__c es numerico (\' + sp + \'). Revisar el productor.\'); }',
+'    String txt = f.get(\'sponsorTxt\');',
+'    if(String.isNotBlank(txt) && txt.toUpperCase() != sp.toUpperCase()){ log(\'ALERTA \' + et + \': el Excel dice sponsor \' + txt + \' pero Id_Productor__c es \' + sp + \'. Se usa \' + sp + \'.\'); }',
+'  }',
+'  String perfil = f.get(\'perfil\');',
+'  for(Profile p : PERFILES){ if(p.Name.toUpperCase().replaceAll(\'[^A-Z0-9]\', \'\') == f.get(\'perfilClave\')){ f.put(\'profileId\', p.Id); f.put(\'perfilNombre\', p.Name); log(et + \': perfil \' + p.Name); break; } }',
+'  if(f.get(\'profileId\') == null){ errores.add(et + \': no existe el perfil socio "\' + perfil + \'".\'); }',
+'  String uname = f.get(\'usuario\') + sufijo;',
+'  f.put(\'username\', uname);',
+'  Boolean existeUsuario = ![SELECT Id FROM User WHERE Username = :uname LIMIT 1].isEmpty();',
+parte===1?
+'  if(existeUsuario){ errores.add(et + \': ya existe el usuario \' + uname + \'.\'); }'
+:[
+'  if(existeUsuario){ f.put(\'omitir\', \'1\'); log(et + \': el usuario \' + uname + \' ya existe -> se omite\'); }',
+'  else {',
+'    String mail = f.get(\'mail\');',
+'    List<Contact> cs = [SELECT Id FROM Contact WHERE Email = :mail AND Title = :CARGO ORDER BY CreatedDate DESC LIMIT 1];',
+'    if(cs.isEmpty()){ errores.add(et + \': no existe el contacto. Ejecutar primero la PARTE 1.\'); } else { f.put(\'contactId\', cs[0].Id); }',
+'  }'].join('\n'),
+'}',
+'for(String e : errores){ log(\'ERROR \' + e); }',
+'if(!errores.isEmpty()){ throw new AltaException(\'NO SE CREO NADA. \' + errores.size() + \' error/es: \' + String.join(errores, \'  |  \')); }',
+''].join('\n')};
+
+var CREAR1=[
+'// ---------- Cuenta socia + Contacto ----------',
+'List<String> resumen = new List<String>();',
+'Id rtSocio;',
+'List<AggregateResult> ar = [SELECT RecordTypeId rt, COUNT(Id) n FROM Account WHERE IsPartner = true AND RecordType.DeveloperName = \'Business_Account\' GROUP BY RecordTypeId ORDER BY COUNT(Id) DESC LIMIT 1];',
+'if(!ar.isEmpty()){ rtSocio = (Id) ar[0].get(\'rt\'); }',
+'else { rtSocio = [SELECT Id FROM RecordType WHERE SobjectType = \'Account\' AND DeveloperName = \'Business_Account\' AND IsActive = true LIMIT 1].Id; }',
+'for(Map<String,String> f : FILAS){',
+'  String et = f.get(\'mail\');',
+'  String mail = f.get(\'mail\'), cuit = f.get(\'cuit\'), cod = f.get(\'productor\');',
+'  List<Contact> ya = [SELECT Id, AccountId FROM Contact WHERE Email = :mail AND Title = :CARGO LIMIT 1];',
+'  if(!ya.isEmpty()){ log(et + \': ya existe el contacto \' + ya[0].Id + \' -> se omite\'); resumen.add(\'Contacto ya existente (omitido): \' + ya[0].Id + \' \u00b7 cuenta \' + ya[0].AccountId); continue; }',
+'  String accEstado = \'existente\';',
+'  Id accId;',
+'  if(String.isNotBlank(cuit)){',
+'    List<Contact> padres = [SELECT Name, AccountId, Account.Name FROM Contact WHERE (Title LIKE \'%Portal %\' OR Title LIKE \'%comunidad%\') AND Cuit_operatoria__c = :cuit LIMIT 1];',
+'    if(!padres.isEmpty()){ accId = padres[0].AccountId; log(\'ALERTA \' + et + \': el CUIT ya esta en \' + padres[0].Name + \' (cuenta \' + padres[0].Account.Name + \'). Posible HIJO: se usa esa cuenta. Borrar Productor HS del contacto PADRE (manual).\'); }',
+'  }',
+'  if(accId == null){',
+'    List<Contact> mp = [SELECT AccountId, Account.Name FROM Contact WHERE (Title LIKE \'%Portal %\' OR Title LIKE \'%comunidad%\') AND Productor_HS__c = :cod LIMIT 1];',
+'    if(!mp.isEmpty()){ accId = mp[0].AccountId; log(\'ALERTA \' + et + \': el productor \' + cod + \' ya esta en la cuenta \' + mp[0].Account.Name + \' -> se reutiliza\'); }',
+'  }',
+'  if(accId == null){',
+'    String nom = f.get(\'cuenta\');',
+'    List<Account> ex = [SELECT Id FROM Account WHERE Name = :nom AND RecordTypeId = :rtSocio AND IsPartner = true LIMIT 1];',
+'    if(!ex.isEmpty()){ accId = ex[0].Id; log(et + \': ya existe la cuenta socia \' + nom + \' -> se reutiliza\'); }',
+'    else { Account a = new Account(Name = nom, RecordTypeId = rtSocio); insert a; accId = a.Id; accEstado = \'NUEVA\'; log(et + \': cuenta creada \' + nom + \' \' + accId); }',
+'  }',
+'  Account socio = [SELECT Id, Name, IsPartner FROM Account WHERE Id = :accId];',
+'  if(!socio.IsPartner){ socio.IsPartner = true; update socio; log(et + \': cuenta activada como socia\'); }',
+'  Contact c = new Contact(AccountId = accId, FirstName = f.get(\'nombre\'), LastName = f.get(\'apellido\'), Title = CARGO, Email = mail, Cuit_operatoria__c = cuit, Productor_HS__c = cod);',
+'  insert c;',
+'  log(et + \': contacto creado \' + c.Id);',
+'  resumen.add(\'Cuenta: \' + socio.Name + \' [\' + accId + \'] \' + accEstado + \' \u00b7 Business Account \u00b7 socia: SI\');',
+'  resumen.add(\'Contacto: \' + (String.isBlank(c.FirstName) ? \'\' : c.FirstName + \' \') + c.LastName + \' [\' + c.Id + \']\');',
+'  resumen.add(\'   Mail: \' + mail + \' \u00b7 Cargo: \' + CARGO);',
+'  resumen.add(\'   CUIT operatoria: \' + cuit + \' \u00b7 Productor HS: \' + cod + \' \u00b7 Sponsor: \' + f.get(\'sponsor\'));',
+'}',
+'log(\'==================== RESUMEN PARTE 1 ====================\');',
+'for(String r : resumen){ log(r); }',
+'log(\'============================================================\');',
+'if(SIMULAR){ throw new AltaException(\'SIMULACION OK: todo valido y se deshizo. Generar sin "Simular" para crear.\'); }',
+'log(\'LISTO PARTE 1. Ahora ejecutar la PARTE 2.\');'].join('\n');
+
+function crear2(mailBienvenida,permisos){return [
+'// ---------- Permisos (conjuntos + licencia) ----------',
+'Boolean ASIGNAR_PERMISOS = '+(permisos?'true':'false')+';',
+'List<String> PS_LABELS = new List<String>{ '+CFG.permisos.map(lit).join(', ')+' };',
+'String PSL_LABEL = '+lit(CFG.licenciaPermisos)+';',
+'List<PermissionSet> PSETS = new List<PermissionSet>();',
+'List<PermissionSetLicense> PSL = new List<PermissionSetLicense>();',
+'if(ASIGNAR_PERMISOS){',
+'  PSETS = [SELECT Id, Label FROM PermissionSet WHERE Label IN :PS_LABELS AND IsOwnedByProfile = false];',
+'  PSL = [SELECT Id, TotalLicenses, UsedLicenses FROM PermissionSetLicense WHERE MasterLabel = :PSL_LABEL AND Status = \'Active\' LIMIT 1];',
+'  if(PSL.isEmpty()){ throw new AltaException(\'NO SE CREO NADA. No existe la licencia de conjunto de permisos \' + PSL_LABEL + \' (destildar Asignar permisos o revisar).\'); }',
+'  if(PSL[0].TotalLicenses - PSL[0].UsedLicenses < FILAS.size()){ throw new AltaException(\'NO SE CREO NADA. No quedan licencias libres de \' + PSL_LABEL + \'.\'); }',
+'  Set<String> hay = new Set<String>(); for(PermissionSet ps : PSETS){ hay.add(ps.Label); }',
+'  for(String l : PS_LABELS){ if(!hay.contains(l)){ log(\'ALERTA: el conjunto de permisos "\' + l + \'" no existe en este org: no se asigna.\'); } }',
+'}',
+'',
+'// ---------- Usuario socio ----------',
+'List<String> resumen = new List<String>();',
+'Database.DMLOptions dmo = new Database.DMLOptions();',
+'dmo.EmailHeader.triggerUserEmail = '+(mailBienvenida?'true':'false')+';   // true = envia el mail de bienvenida',
+'for(Map<String,String> f : FILAS){',
+'  if(f.get(\'omitir\') == \'1\'){ resumen.add(\'Usuario ya existente (omitido): \' + f.get(\'username\')); continue; }',
+'  String et = f.get(\'mail\');',
+'  User u = new User(ContactId = f.get(\'contactId\'), ProfileId = f.get(\'profileId\'), Username = f.get(\'username\'),',
+'    FirstName = f.get(\'nombre\'), LastName = f.get(\'apellido\'), Alias = f.get(\'alias\'), Email = f.get(\'mailUsuario\'),',
+'    CommunityNickname = f.get(\'nick\'), Title = CARGO, Sponsor__c = f.get(\'sponsor\'),',
+'    Active_Directory_Username__c = f.get(\'ad\'), Canal1__c = f.get(\'canal1\'), Canal2__c = f.get(\'canal2\'), Canal4__c = f.get(\'canal4\'),',
+'    TimeZoneSidKey = \'America/Argentina/Buenos_Aires\', LocaleSidKey = \'es_AR\', LanguageLocaleKey = \'es\', EmailEncodingKey = \'ISO-8859-1\');',
+'  u.setOptions(dmo);',
+'  insert u;',
+'  log(et + \': usuario creado \' + u.Id + \' (\' + u.Username + \')\');',
+'  if(ASIGNAR_PERMISOS){',
+'    insert new PermissionSetLicenseAssign(AssigneeId = u.Id, PermissionSetLicenseId = PSL[0].Id);',
+'    log(et + \': licencia asignada \' + PSL_LABEL);',
+'    List<PermissionSetAssignment> psa = new List<PermissionSetAssignment>();',
+'    for(PermissionSet ps : PSETS){ psa.add(new PermissionSetAssignment(AssigneeId = u.Id, PermissionSetId = ps.Id)); }',
+'    insert psa;',
+'    for(PermissionSet ps : PSETS){ log(et + \': conjunto de permisos asignado \' + ps.Label); }',
+'  }',
+'  List<String> perms = new List<String>();',
+'  if(ASIGNAR_PERMISOS){ perms.add(\'licencia \' + PSL_LABEL); for(PermissionSet ps : PSETS){ perms.add(ps.Label); } }',
+'  resumen.add(\'Usuario: \' + u.Username + \' [\' + u.Id + \']\');',
+'  resumen.add(\'   Nombre: \' + (String.isBlank(u.FirstName) ? \'\' : u.FirstName + \' \') + u.LastName + \' \u00b7 Mail: \' + u.Email + \' \u00b7 Alias: \' + u.Alias + \' \u00b7 Apodo: \' + u.CommunityNickname);',
+'  resumen.add(\'   Perfil: \' + f.get(\'perfilNombre\') + \' \u00b7 Sponsor: \' + u.Sponsor__c + \' \u00b7 Contacto: \' + u.ContactId);',
+'  resumen.add(\'   Active Directory: \' + u.Active_Directory_Username__c + \' \u00b7 Canal 1: \' + u.Canal1__c + \' \u00b7 Canal 2: \' + u.Canal2__c + \' \u00b7 Canal 4: \' + u.Canal4__c);',
+'  resumen.add(\'   Permisos: \' + (perms.isEmpty() ? \'no se asignaron\' : String.join(perms, \', \')));',
+'  resumen.add(\'   Mail de bienvenida: \' + (dmo.EmailHeader.triggerUserEmail ? \'enviado\' : \'no enviado\'));',
+'}',
+'log(\'==================== RESUMEN PARTE 2 ====================\');',
+'for(String r : resumen){ log(r); }',
+'log(\'============================================================\');',
+'if(SIMULAR){ throw new AltaException(\'SIMULACION OK: todo valido y se deshizo. Generar sin "Simular" para crear.\'); }',
+'log(\'LISTO PARTE 2.'+(mailBienvenida?' Se envio el mail de bienvenida.':' Sin mail de bienvenida: usar Restablecer contrasena cuando corresponda.')+'\');'].join('\n')}
+
+// ---------------- Resumen editable ----------------
+var GRUPOS=[
+ {t:'Cuenta',ic:'\u{1F3E2}',f:[['cuenta','Nombre de la cuenta','Business Account, se activa como socia. Se reutiliza si el CUIT o el productor ya tienen cuenta.']]},
+ {t:'Contacto',ic:'\u{1F464}',f:[['nombre','Nombre'],['apellido','Apellido'],['mail','Mail'],['cuit','CUIT operatoria'],['productor','Productor HS','Con este c\u00f3digo se busca el productor y su sponsor.']]},
+ {t:'Usuario',ic:'\u{1F511}',f:[['usuario','Usuario','En sandbox se agrega el sufijo del ambiente (ej. .homoomni).'],['mailUsuario','Mail del usuario'],['alias','Alias'],['nick','Apodo'],['perfil','Perfil']]},
+ {t:'Canales y acceso',ic:'\u{1F500}',f:[['ad','Active Directory'],['canal1','Canal 1'],['canal2','Canal 2'],['canal4','Canal 4']]}
+];
+var EDITABLES=['cuenta','nombre','apellido','mail','mailUsuario','cuit','productor','usuario','alias','nick','perfil','ad','canal1','canal2','canal4'];
+var MAX={ad:12,canal1:10,canal2:25,canal4:25,alias:8,nick:40,cuit:11};
+var RE_MAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+function validar(k,v){
+  if(['apellido','cuenta','perfil','productor','alias','nick'].indexOf(k)>=0&&!v)return 'Obligatorio';
+  if((k==='mail'||k==='mailUsuario')&&!RE_MAIL.test(v))return 'Mail inv\u00e1lido';
+  if(k==='usuario'&&!RE_MAIL.test(v))return 'Debe tener formato de mail (ej. chs_nombre@dominio.com)';
+  if(k==='cuit'&&v&&!/^\d{11}$/.test(v))return 'Tiene que tener 11 d\u00edgitos';
+  if(MAX[k]&&v.length>MAX[k])return 'M\u00e1ximo '+MAX[k]+' caracteres';
+  return '';
+}
+function errCampos(r){return EDITABLES.filter(function(k){return validar(k,r[k]||'')})}
+function chips(r,mb,sim,pm){return '<span class="chip'+(pm?' on':'')+'">'+(pm?'\u{1F6E1}\ufe0f Con permisos FSC':'Sin permisos')+'</span><span class="chip'+(mb?' on':'')+'">'+(mb?'\u2709\ufe0f Con mail de bienvenida':'Sin mail de bienvenida')+'</span><span class="chip'+(sim?' al':' on')+'">'+(sim?'Simulaci\u00f3n: no crea':'Crea los registros')+'</span>'}
+function campo(i,r,f){
+  var k=f[0],v=r[k]||'',ed=v!==(r._orig[k]||''),msg=validar(k,v);
+  return '<label class="fld'+(ed?' edit':'')+(msg?' bad':'')+'" data-k="'+k+'"><span class="lb">'+esc(f[1])+'<button type="button" class="rst" data-i="'+i+'" data-k="'+k+'" title="Volver al valor del Excel">\u21ba Excel</button></span>'+
+    '<input data-i="'+i+'" data-k="'+k+'" value="'+esc(v)+'"'+(MAX[k]?' maxlength="'+(MAX[k]+5)+'"':'')+(k==='perfil'?' list="perfiles"':'')+' spellcheck="false" autocomplete="off">'+
+    '<span class="msg">'+esc(msg)+'</span>'+(f[2]?'<span class="hint">'+esc(f[2])+'</span>':'')+'</label>';
+}
+function pintarResumen(sel,mb,sim){
+  document.getElementById('res').innerHTML='<div class="leyenda">Pod\u00e9s corregir cualquier dato: el script se regenera al instante. Los campos <span class="ed">editados</span> quedan marcados y con <b>\u21ba Excel</b> volv\u00e9s al valor original.</div>'+
+  sel.map(function(r){var i=FILAS.indexOf(r);
+    return '<div class="res" data-i="'+i+'"><div class="res-h"><span class="nom">'+esc((r.nombre+' '+r.apellido).trim())+'</span><span class="sp"></span><span class="chips">'+chips(r,mb,sim)+'</span></div>'+
+      '<div class="grupos">'+GRUPOS.map(function(g){return '<div class="grupo"><h3><span>'+g.ic+'</span>'+g.t+'</h3>'+g.f.map(function(f){return campo(i,r,f)}).join('')+
+        (g.t==='Usuario'?'<div class="info">Sponsor: el <code>Id_Productor__c</code> del productor <b class="sp-cod">'+esc(r.productor)+'</b>'+(r.sponsorTxt?' (en el Excel: '+esc(r.sponsorTxt)+')':'')+'</div>':'')+
+        (g.t==='Contacto'?'<div class="info">Cargo: '+esc(CFG.cargo)+'</div>':'')+'</div>'}).join('')+'</div></div>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#res input'),function(inp){
+    inp.oninput=function(){editar(inp,false)};
+    inp.onchange=function(){editar(inp,true)};
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#res .rst'),function(b){b.onclick=function(e){e.preventDefault();
+    var r=FILAS[+b.dataset.i],inp=document.querySelector('#res input[data-i="'+b.dataset.i+'"][data-k="'+b.dataset.k+'"]');inp.value=r._orig[b.dataset.k]||'';editar(inp,true)}});
+}
+function editar(inp,final){
+  var i=+inp.dataset.i,k=inp.dataset.k,r=FILAS[i],v=inp.value;
+  if(final){
+    if(k==='cuenta')v=sinAcentos(v).toUpperCase();
+    if(k==='cuit')v=v.replace(/\D/g,'');
+    if(k==='mail'||k==='mailUsuario'||k==='usuario')v=v.toLowerCase();
+    v=v.trim();inp.value=v;
+  }
+  var antes=r[k];r[k]=v.trim();
+  if(k==='productor'){var c=document.querySelector('#res .res[data-i="'+i+'"] .sp-cod');if(c)c.textContent=r.productor}
+  if(k==='nombre'||k==='apellido'){document.querySelector('#res .res[data-i="'+i+'"] .nom').textContent=(r.nombre+' '+r.apellido).trim()}
+  marcar(inp);regenerar();
+}
+function marcar(inp){
+  var r=FILAS[+inp.dataset.i],k=inp.dataset.k,lab=inp.closest('.fld'),msg=validar(k,r[k]||'');
+  lab.classList.toggle('edit',(r[k]||'')!==(r._orig[k]||''));lab.classList.toggle('bad',!!msg);lab.querySelector('.msg').textContent=msg;
+}
+function seleccion(){return FILAS.filter(function(r){return r.incluir&&!r.omitida&&!r.errores.length})}
+function regenerar(){
+  var sel=seleccion();if(!sel.length)return;
+  var sim=document.getElementById('sim').checked,mb=document.getElementById('mail').checked,pm=document.getElementById('perm').checked,d=datosApex(sel);
+  Array.prototype.forEach.call(document.querySelectorAll('#res .chips'),function(c){c.innerHTML=chips(null,mb,sim,pm)});
+  document.getElementById('p1').value=cabecera(1,'Validacion + Cuenta socia + Contacto',sel,sim)+d+'\n\n'+VALIDACION(1)+'\n'+CREAR1+'\n';
+  document.getElementById('p2').value=cabecera(2,'Usuario socio ('+(mb?'CON':'sin')+' mail de bienvenida'+(pm?', con permisos':'')+')',sel,sim)+d+'\n\n'+VALIDACION(2)+'\n'+crear2(mb,pm)+'\n';
+  var malos=[];sel.forEach(function(r){var e=errCampos(r);if(e.length)malos.push(e.length+' campo/s con error')});
+  var bl=document.getElementById('bloqueo');bl.classList.toggle('oculto',!malos.length);bl.innerHTML=malos.length?'\u26d4 Correg\u00ed los campos marcados en rojo en el resumen para poder copiar los scripts. '+esc(malos.join(' \u00b7 ')):'';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copiar]'),function(b){b.disabled=!!malos.length});
+}
+function generar(){
+  var sel=seleccion();
+  document.getElementById('cApex').classList.toggle('oculto',!sel.length);
+  document.getElementById('cRes').classList.toggle('oculto',!sel.length);
+  if(!sel.length)return;
+  pintarResumen(sel,document.getElementById('mail').checked,document.getElementById('sim').checked);
+  regenerar();
+}
+
+// ---------------- Pantalla ----------------
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pintar(){
+  document.getElementById('arch').textContent='· '+NOMBRE_ARCH;
+  document.getElementById('tb').innerHTML=FILAS.map(function(r,i){
+    var est=r.omitida?'<span class="pill a">Omitida</span>':r.errores.length?'<span class="pill e">Bloqueada</span>':r.alertas.length?'<span class="pill a">Revisar</span>':'<span class="pill o">OK</span>';
+    var msgs=r.errores.map(function(m){return '<div class="e">⛔ '+esc(m)+'</div>'}).join('')+r.alertas.map(function(m){return '<div class="a">⚠️ '+esc(m)+'</div>'}).join('');
+    return '<tr><td><input type="checkbox" data-i="'+i+'"'+(r.incluir?' checked':'')+((r.omitida||r.errores.length)?' disabled':'')+'></td>'+
+      '<td><b>'+esc((r.nombre+' '+r.apellido).trim())+'</b><br><span style="color:var(--sub)">'+esc(r.mail)+'</span></td>'+
+      '<td>'+esc(r.productor)+(r.sponsorTxt?' · '+esc(r.sponsorTxt):'')+'</td><td>'+esc(r.cuenta||'')+'</td><td>'+esc(r.perfil)+'</td>'+
+      '<td class="msg">'+est+msgs+'</td></tr>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#tb input'),function(cb){cb.onchange=function(){FILAS[+cb.dataset.i].incluir=cb.checked;generar()}});
+  var spx=FILAS.filter(function(r){return !r.omitida})[0];document.getElementById('spEj').textContent=(spx&&spx.sponsorTxt)||'el sponsor';
+  ['cFilas','cOpc'].forEach(function(id){document.getElementById(id).classList.remove('oculto')});
+  generar();
+}
+async function cargar(file){
+  try{
+    NOMBRE_ARCH=file.name;
+    FILAS=armar(await leerHoja(await file.arrayBuffer(),CFG.hoja));
+    if(!FILAS.length)throw new Error('La hoja "'+CFG.hoja+'" no tiene filas con datos desde la fila '+CFG.filaInicio+'.');
+    pintar();
+  }catch(e){avisar('Error: '+e.message,4000)}
+}
+var drop=document.getElementById('drop'),inp=document.getElementById('file');
+document.getElementById('elegir').onclick=function(){inp.click()};
+inp.onchange=function(){if(inp.files[0])cargar(inp.files[0]);inp.value=''};
+['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('on')})});
+['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('on')})});
+drop.addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f)cargar(f)});
+['mail','sim','perm'].forEach(function(id){document.getElementById(id).onchange=regenerar});
+Array.prototype.forEach.call(document.querySelectorAll('[data-copiar]'),function(b){b.onclick=async function(){
+  var ta=document.getElementById(b.dataset.copiar);
+  try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand('copy')}
+  avisar((b.dataset.copiar==='p1'?'Parte 1':'Parte 2')+' copiada')}});
+var tt;function avisar(m,ms){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},ms||1600)}
+</script>
+</body>
+</html>
